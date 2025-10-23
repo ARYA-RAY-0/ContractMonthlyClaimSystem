@@ -1,0 +1,101 @@
+﻿@using ContractMonthlyClaimSystem.Models
+using ContractMonthlyClaimSystem.Models.Claim;
+
+@model List<ContractMonthlyClaimSystem.Models.Claim>
+@{
+    ViewData["Title"] = "My Claims";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">My Claims</h1>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-table me-1"></i>
+            Claim History
+        </div>
+        <div class="card-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    <h5>No claims submitted yet</h5>
+                    <p>You haven't submitted any claims. <a asp-action="SubmitClaim">Submit your first claim</a> to get started.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Claim ID</th>
+                                <th>Month</th>
+                                <th>Hours</th>
+                                <th>Rate</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th>Submitted Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var claim in Model)
+                            {
+                                <tr>
+                                    <td>@claim.ClaimId</td>
+                                    <td>@claim.ClaimMonth.ToString("MMM yyyy")</td>
+                                    <td>@claim.TotalHours</td>
+                                    <td>R @claim.HourlyRate.ToString("F2")</td>
+                                    <td><strong>R @claim.TotalAmount.ToString("F2")</strong></td>
+                                    <td>
+                                        @{
+                                            var badgeClass = claim.Status switch
+                                            {
+                                                ClaimStatus.Submitted => "bg-warning",
+                                                ClaimStatus.ApprovedByCoordinator => "bg-info",
+                                                ClaimStatus.ApprovedByManager => "bg-success",
+                                                ClaimStatus.Rejected => "bg-danger",
+                                                _ => "bg-secondary"
+                                            };
+                                            var statusText = claim.Status switch
+                                            {
+                                                ClaimStatus.Submitted => "Pending",
+                                                ClaimStatus.ApprovedByCoordinator => "Approved by Coordinator",
+                                                ClaimStatus.ApprovedByManager => "Approved by Manager",
+                                                ClaimStatus.Rejected => "Rejected",
+                                                _ => "Unknown"
+                                            };
+                                        }
+                                        <span class="badge @badgeClass">@statusText</span>
+                                    </td>
+                                    <td>@claim.CreatedDate.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        @if (claim.SupportingDocuments.Any())
+                                        {
+                                            <a asp-action="DownloadDocument" asp-route-id="@claim.ClaimId"
+                                               class="btn btn-sm btn-outline-primary" title="Download Document">
+                                                <i class="fas fa-download"></i> Download
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No document</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

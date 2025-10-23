@@ -1,0 +1,76 @@
+﻿using ContractMonthlyClaimSystem.Models;
+
+@model List<ContractMonthlyClaimSystem.Models.ClaimReviewViewModel>
+@{
+    ViewData["Title"] = "Coordinator Dashboard";
+}
+
+<div class="container mt-4">
+    <h2>Coordinator Dashboard</h2>
+    <p class="text-muted">Approve or reject submitted claims</p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <h5>No pending claims</h5>
+            <p>All claims have been processed.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var claim in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header bg-warning">
+                            <h5 class="card-title mb-0">Claim #@claim.ClaimId - @claim.LecturerName</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Month:</strong> @claim.ClaimMonth.ToString("MMMM yyyy")</p>
+                            <p><strong>Hours:</strong> @claim.TotalHours | <strong>Rate:</strong> R @claim.HourlyRate</p>
+                            <p><strong>Total:</strong> R @claim.TotalAmount</p>
+
+                            @if (!string.IsNullOrEmpty(claim.Notes))
+                            {
+                                <p><strong>Notes:</strong> @claim.Notes</p>
+                            }
+
+                            <div class="mb-3">
+                                @if (claim.Documents.Any())
+                                {
+                                    <a asp-action="ViewDocument" asp-route-id="@claim.ClaimId" class="btn btn-sm btn-outline-primary">
+                                        View Document
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">No document attached</span>
+                                }
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <form asp-action="ApproveClaim" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@claim.ClaimId" />
+                                    <button type="submit" class="btn btn-success">Approve</button>
+                                </form>
+                                <form asp-action="RejectClaim" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@claim.ClaimId" />
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Reject this claim?')">Reject</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

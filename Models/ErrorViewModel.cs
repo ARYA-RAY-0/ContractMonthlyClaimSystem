@@ -1,3 +1,5 @@
+﻿using System;
+
 namespace ContractMonthlyClaimSystem.Models
 {
     public class ErrorViewModel
